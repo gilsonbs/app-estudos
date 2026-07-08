@@ -1,0 +1,43 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const notas = await getCollection('estudos');
+  return notas.map((nota) => ({ params: { slug: nota.slug }, props: { nota } }));
+}
+
+const { nota } = Astro.props;
+const { Content } = await nota.render();
+---
+<Layout titulo={nota.data.titulo}>
+  <p><a href={`/materia/${encodeURIComponent(nota.data.materia)}`} class="muted">← {nota.data.materia}</a></p>
+  <h1>{nota.data.titulo}</h1>
+  <p class="muted">{nota.data.aula} · {nota.data.data.toLocaleDateString('pt-BR')}</p>
+
+  {nota.data.refinado && (
+    <div class="card">
+      <h2 style="margin-top:0;">Resumo</h2>
+      <p>{nota.data.resumo}</p>
+
+      <h3>Tópicos principais</h3>
+      <ul>
+        {nota.data.topicos.map((t) => <li>{t}</li>)}
+      </ul>
+
+      <h3>Questões pra revisão</h3>
+      <ul>
+        {nota.data.questoes.map((q) => <li>{q}</li>)}
+      </ul>
+    </div>
+  )}
+
+  <div class="card">
+    <h2 style="margin-top:0;">Anotação original</h2>
+    <Content />
+  </div>
+
+  {!nota.data.refinado && (
+    <p class="muted">Essa nota ainda não foi refinada. Rode <code>npm run refine</code> no terminal.</p>
+  )}
+</Layout>

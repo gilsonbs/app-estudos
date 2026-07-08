@@ -1,0 +1,19 @@
+{
+  "name": "estudos-app",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "refine": "node scripts/refine-note.mjs",
+    "sync": "node scripts/git-sync.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^8.3.4",
+    "@anthropic-ai/sdk": "^0.32.1",
+    "astro": "^4.16.0",
+    "gray-matter": "^4.0.3"
+  }
+}

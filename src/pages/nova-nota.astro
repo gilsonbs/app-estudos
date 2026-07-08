@@ -1,0 +1,50 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout titulo="Nova nota">
+  <h1>Nova nota</h1>
+  <form id="form" class="card">
+    <label>Matéria<br/>
+      <input name="materia" required placeholder="Ex: Matemática" style="width:100%; padding:0.5rem; margin:0.3rem 0 1rem;" />
+    </label>
+    <label>Aula<br/>
+      <input name="aula" required placeholder="Ex: Aula 03 - Derivadas" style="width:100%; padding:0.5rem; margin:0.3rem 0 1rem;" />
+    </label>
+    <label>Título<br/>
+      <input name="titulo" required placeholder="Ex: Regras de derivação" style="width:100%; padding:0.5rem; margin:0.3rem 0 1rem;" />
+    </label>
+    <label>Tags (separadas por vírgula)<br/>
+      <input name="tags" placeholder="cálculo, derivadas" style="width:100%; padding:0.5rem; margin:0.3rem 0 1rem;" />
+    </label>
+    <label>Conteúdo<br/>
+      <textarea name="conteudo" required rows="10" style="width:100%; padding:0.5rem; margin:0.3rem 0 1rem;"></textarea>
+    </label>
+    <button type="submit" class="btn" style="border:none; cursor:pointer;">Salvar nota</button>
+    <p id="status" class="muted"></p>
+  </form>
+
+  <script>
+    const form = document.getElementById('form') as HTMLFormElement;
+    const status = document.getElementById('status')!;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = 'Salvando...';
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      const res = await fetch('/api/save-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+
+      if (res.ok) {
+        const { slug } = await res.json();
+        status.textContent = 'Salvo! Redirecionando...';
+        window.location.href = `/nota/${slug}`;
+      } else {
+        status.textContent = 'Erro ao salvar. Veja o console do terminal.';
+      }
+    });
+  </script>
+</Layout>

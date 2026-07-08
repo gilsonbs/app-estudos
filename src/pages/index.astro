@@ -1,0 +1,27 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+const notas = await getCollection('estudos');
+
+// Agrupa por matéria e conta quantas aulas cada uma tem
+const porMateria = notas.reduce((acc, nota) => {
+  const m = nota.data.materia;
+  acc[m] = acc[m] || [];
+  acc[m].push(nota);
+  return acc;
+}, {} as Record<string, typeof notas>);
+
+const materias = Object.keys(porMateria).sort();
+---
+<Layout titulo="Início">
+  <h1>Matérias</h1>
+  {materias.length === 0 && <p class="muted">Nenhuma nota ainda. Clique em "+ Nova nota" pra começar.</p>}
+
+  {materias.map((materia) => (
+    <a class="card" href={`/materia/${encodeURIComponent(materia)}`} style="display:block; text-decoration:none; color:inherit;">
+      <h2 style="margin:0 0 0.3rem 0;">{materia}</h2>
+      <p class="muted" style="margin:0;">{porMateria[materia].length} aula(s)</p>
+    </a>
+  ))}
+</Layout>

@@ -1,0 +1,29 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const notas = await getCollection('estudos');
+  const materias = [...new Set(notas.map((n) => n.data.materia))];
+  return materias.map((materia) => ({ params: { materia } }));
+}
+
+const { materia } = Astro.params;
+const todasNotas = await getCollection('estudos');
+const notas = todasNotas
+  .filter((n) => n.data.materia === materia)
+  .sort((a, b) => a.data.aula.localeCompare(b.data.aula));
+---
+<Layout titulo={materia!}>
+  <p><a href="/" class="muted">← Todas as matérias</a></p>
+  <h1>{materia}</h1>
+
+  {notas.map((nota) => (
+    <a class="card" href={`/nota/${nota.slug}`} style="display:block; text-decoration:none; color:inherit;">
+      <h3 style="margin:0 0 0.3rem 0;">{nota.data.aula}</h3>
+      <p class="muted" style="margin:0 0 0.5rem 0;">{nota.data.titulo} · {nota.data.data.toLocaleDateString('pt-BR')}</p>
+      {nota.data.tags.map((t) => <span class="tag">{t}</span>)}
+      {!nota.data.refinado && <span class="tag" style="color:#f5a623;">não refinado</span>}
+    </a>
+  ))}
+</Layout>
